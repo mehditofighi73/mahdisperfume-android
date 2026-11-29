@@ -9,7 +9,6 @@ import { palette, styles } from "@/lib/brand";
 import { cleanDescription, getAttribute, getCachedProducts, getProduct, priceLabel } from "@/lib/store-api";
 import type { StoreProduct } from "@/lib/store-api";
 import { useAppState } from "@/lib/app-state";
-import { openStoreUrl } from "@/lib/navigation";
 
 const REMINDER_DAYS = [30, 60, 90];
 const reminderDueAt = (days: number) => Date.now() + days * 24 * 60 * 60 * 1000;
@@ -106,7 +105,7 @@ export default function ProductScreen() {
           <Text style={{ color: palette.gold, fontSize: 18, fontWeight: "900", textAlign: "right", marginTop: 12, writingDirection: "rtl" }}>{priceLabel(product)}</Text>
           {product.has_options && <Text style={[styles.subtitle, { fontSize: 12, marginTop: 5 }]}>بازهٔ قیمت ممکن است با انتخاب حجم یا گزینهٔ محصول تغییر کند؛ قیمت نهایی در سایت نمایش داده می‌شود.</Text>}
           <View style={{ flexDirection: "row", gap: 9, marginTop: 16 }}>
-            <Pressable onPress={() => openStoreUrl(product.permalink)} style={[styles.button, { flex: 1, flexDirection: "row", gap: 8 }]}><Ionicons name="bag-handle-outline" color={palette.white} size={18} /><Text style={styles.buttonText}>{product.has_options ? "انتخاب حجم و خرید" : "خرید از فروشگاه"}</Text></Pressable>
+            <Pressable onPress={() => router.push({ pathname: "/store-web", params: { mode: "product", url: product.permalink } })} style={[styles.button, { flex: 1, flexDirection: "row", gap: 8 }]}><Ionicons name="bag-handle-outline" color={palette.white} size={18} /><Text style={styles.buttonText}>{product.has_options ? "انتخاب حجم و خرید" : "خرید از فروشگاه"}</Text></Pressable>
             <Pressable onPress={() => toggleCompare(product)} style={[styles.ghostButton, { width: 54 }]} accessibilityLabel={isCompared ? "حذف از مقایسه" : "افزودن به مقایسه"}><Ionicons name={isCompared ? "checkmark-circle" : "git-compare-outline"} size={20} color={palette.gold} /></Pressable>
           </View>
           {volume.length > 0 && <View style={{ marginTop: 22 }}><Text style={styles.sectionTitle}>حجم‌های قابل انتخاب</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>{volume.map((item) => <View key={item} style={styles.chip}><Text style={styles.chipText}>{item}</Text></View>)}</View>{smallestVolume ? <Text style={[styles.subtitle, { fontSize: 12, marginTop: 9, color: palette.espresso }]}>برای آشنایی اولیه با رایحه، اول حجم کم‌تر را بررسی کن: {smallestVolume}.</Text> : null}<Text style={[styles.subtitle, { fontSize: 11, marginTop: 6 }]}>برای انتخاب حجم، ظرف و قیمت نهایی به صفحهٔ رسمی کالا برو.</Text></View>}

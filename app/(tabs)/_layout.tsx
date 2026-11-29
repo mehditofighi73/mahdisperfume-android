@@ -17,6 +17,7 @@ export default function TabLayout() {
     }}>
       <Tabs.Screen name="index" options={{ title: "خانه", tabBarIcon: ({ color, size }) => <Ionicons name="home-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
       <Tabs.Screen name="catalog" options={{ title: "فروشگاه", tabBarIcon: ({ color, size }) => <Ionicons name="storefront-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
+      <Tabs.Screen name="cart" options={{ title: "سبد خرید", tabBarIcon: ({ color, size }) => <Ionicons name="bag-handle-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
       <Tabs.Screen name="finder" options={{ title: "عطریاب", tabBarIcon: ({ color, size }) => <Ionicons name="sparkles-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
       <Tabs.Screen name="compare" options={{ title: "مقایسه", tabBarIcon: ({ color, size }) => <Ionicons name="git-compare-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
       <Tabs.Screen name="saved" options={{ title: "علاقه‌مندی", tabBarIcon: ({ color, size }) => <Ionicons name="heart-outline" size={size} color={typeof color === "string" ? color : palette.gold} /> }} />
