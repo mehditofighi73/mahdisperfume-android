@@ -1,10 +1,9 @@
 import { Linking, Platform } from "react-native";
 import * as WebBrowser from "expo-web-browser";
-
-const STORE_ORIGIN = "https://mahdisperfume.com";
+import { isTrustedStoreUrl } from "@/lib/store-web";
 
 export async function openStoreUrl(url: string) {
-  if (!url.startsWith(`${STORE_ORIGIN}/`) && url !== STORE_ORIGIN) {
+  if (!isTrustedStoreUrl(url)) {
     throw new Error("نشانی خارج از دامنهٔ فروشگاه است.");
   }
   if (Platform.OS === "web") {

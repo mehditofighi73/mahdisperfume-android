@@ -1,5 +1,6 @@
 import { Linking, Platform, Pressable, Text, View } from "react-native";
 import { palette, styles } from "@/lib/brand";
+import type { CartBridgeStatus } from "@/lib/store-web";
 
 type Props = {
   uri: string;
@@ -7,6 +8,7 @@ type Props = {
   onLoadStart: () => void;
   onLoadEnd: () => void;
   onError: () => void;
+  onCartOpenStatus?: (status: CartBridgeStatus) => void;
 };
 
 export function StoreWebSurface({ uri, openCartOnLoad, onLoadEnd }: Props) {

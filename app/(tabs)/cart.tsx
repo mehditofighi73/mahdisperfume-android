@@ -21,7 +21,7 @@ export default function CartScreen() {
           </View>
           <Text style={{ color: palette.ink, fontSize: 17, fontWeight: "900", textAlign: "center" }}>سبد خرید فروشگاه</Text>
           <Text style={{ color: palette.muted, fontSize: 12, lineHeight: 22, textAlign: "center", writingDirection: "rtl" }}>
-            برای اینکه ورود پیامکی، انتخاب حجم و کالاهای افزوده‌شده همگی در یک نشست بمانند، سبد در همین پنجرهٔ داخلی از خود فروشگاه باز می‌شود.
+            برای اینکه ورود به حساب، انتخاب حجم و کالاهای افزوده‌شده در یک نشست فروشگاه بمانند، سبد در همین پنجرهٔ داخلی از خود فروشگاه باز می‌شود.
           </Text>
           <Pressable onPress={openStoreCart} style={[styles.button, { alignSelf: "stretch", flexDirection: "row", gap: 8 }]}>
             <Ionicons name="open-outline" size={17} color={palette.white} />

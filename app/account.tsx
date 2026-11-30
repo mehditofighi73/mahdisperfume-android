@@ -44,7 +44,7 @@ export default function AccountScreen() {
         <View style={{ backgroundColor: palette.ink, borderRadius: 20, padding: 18, marginBottom: 18 }}>
           <Text style={{ color: palette.goldLight, fontSize: 12, textAlign: "right", fontWeight: "700" }}>عطریات مهدیس</Text>
           <Text style={{ color: palette.white, fontSize: 17, lineHeight: 28, fontWeight: "800", textAlign: "right", writingDirection: "rtl", marginTop: 7 }}>برای ورود و دیدن سفارش‌ها، وارد همان حساب فروشگاه شو.</Text>
-          <Text style={{ color: "#D7C9BA", fontSize: 12, lineHeight: 21, textAlign: "right", writingDirection: "rtl", marginTop: 7 }}>ورود و کد تأیید در صفحهٔ رسمی mahdisperfume.com انجام می‌شود؛ اطلاعات ورود در اپ ذخیره نمی‌شود.</Text>
+          <Text style={{ color: "#D7C9BA", fontSize: 12, lineHeight: 21, textAlign: "right", writingDirection: "rtl", marginTop: 7 }}>ورود و روش تأیید حساب، طبق تنظیم فعلی فروشگاه، در صفحهٔ رسمی mahdisperfume.com انجام می‌شود؛ اطلاعات ورود در اپ ذخیره نمی‌شود.</Text>
         </View>
         <Text style={[styles.sectionTitle, { marginBottom: 10 }]}>حساب، سبد و ارتباط با مهدیس</Text>
         {supportOptions.map((item) => (

@@ -1,6 +1,7 @@
 import { useRef } from "react";
 import { Linking } from "react-native";
 import WebView from "react-native-webview";
+import { parseCartBridgeMessage, type CartBridgeStatus } from "@/lib/store-web";
 
 const CART_TOGGLE_SCRIPT = `
 (function () {
@@ -11,8 +12,14 @@ const CART_TOGGLE_SCRIPT = `
     if (button) {
       clearInterval(timer);
       button.click();
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'mahdisperfume.cart', status: 'attempted' }));
+      }
     } else if (attempts >= 20) {
       clearInterval(timer);
+      if (window.ReactNativeWebView && typeof window.ReactNativeWebView.postMessage === 'function') {
+        window.ReactNativeWebView.postMessage(JSON.stringify({ type: 'mahdisperfume.cart', status: 'unavailable' }));
+      }
     }
   }, 250);
 })();
@@ -25,9 +32,10 @@ type Props = {
   onLoadStart: () => void;
   onLoadEnd: () => void;
   onError: () => void;
+  onCartOpenStatus?: (status: CartBridgeStatus) => void;
 };
 
-export function StoreWebSurface({ uri, openCartOnLoad, onLoadStart, onLoadEnd, onError }: Props) {
+export function StoreWebSurface({ uri, openCartOnLoad, onLoadStart, onLoadEnd, onError, onCartOpenStatus }: Props) {
   const cartOpened = useRef(false);
   const webViewRef = useRef<WebView<object> | null>(null);
 
@@ -61,6 +69,10 @@ export function StoreWebSurface({ uri, openCartOnLoad, onLoadStart, onLoadEnd, o
         }
       }}
       onError={onError}
+      onMessage={({ nativeEvent }) => {
+        const status = parseCartBridgeMessage(nativeEvent.data);
+        if (status) onCartOpenStatus?.(status);
+      }}
       onHttpError={({ nativeEvent }) => {
         if (nativeEvent.statusCode >= 500) onError();
       }}
