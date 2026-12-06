@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Image, Modal, Platform, Pressable, ScrollView, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { AndroidImportance } from "expo-notifications";
@@ -21,10 +21,11 @@ export default function ProductScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const router = useRouter();
   const productId = Number(id);
-  const { favorites, compare, reminders, toggleFavorite, toggleCompare, addReminder } = useAppState();
+  const { favorites, compare, reminders, displayName, toggleFavorite, toggleCompare, addReminder } = useAppState();
   const [product, setProduct] = useState<StoreProduct | null>(null);
   const [loading, setLoading] = useState(true);
   const [reminderOpen, setReminderOpen] = useState(false);
+  const [reminderMessage, setReminderMessage] = useState("");
   const [notice, setNotice] = useState("");
 
   useEffect(() => {
@@ -67,17 +68,19 @@ export default function ProductScreen() {
         });
       }
       const dueAt = reminderDueAt(days);
+      const customMessage = reminderMessage.trim().slice(0, 120);
+      const greeting = displayName ? `${displayName}، ` : "";
       const notificationId = await Notifications.scheduleNotificationAsync({
         content: {
-          title: "زمان یادآوری عطرته",
-          body: `شاید وقت تمدید ${product.name.split("|")[0].trim()} رسیده باشد.`,
+          title: `زمان یادآوری عطرته: ${product.name.split("|")[0].trim()}`,
+          body: `${greeting}${customMessage || `شاید وقت تمدید ${product.name.split("|")[0].trim()} رسیده باشد.`}`,
           data: { productId: product.id },
         },
         trigger: { type: Notifications.SchedulableTriggerInputTypes.DATE, date: new Date(dueAt), ...(Platform.OS === "android" ? { channelId: "purchase-reminders" } : {}) },
       });
       const previous = reminders.find((item) => item.productId === product.id);
       if (previous?.notificationId) await Notifications.cancelScheduledNotificationAsync(previous.notificationId).catch(() => undefined);
-      addReminder({ productId: product.id, productName: product.name.split("|")[0].trim(), dueAt, notificationId });
+      addReminder({ productId: product.id, productName: product.name.split("|")[0].trim(), dueAt, notificationId, message: customMessage || undefined });
       setReminderOpen(false);
       setNotice(`یادآوری ${days} روزه برایت تنظیم شد.`);
     } catch {
@@ -111,7 +114,7 @@ export default function ProductScreen() {
           {volume.length > 0 && <View style={{ marginTop: 22 }}><Text style={styles.sectionTitle}>حجم‌های قابل انتخاب</Text><View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8, marginTop: 10 }}>{volume.map((item) => <View key={item} style={styles.chip}><Text style={styles.chipText}>{item}</Text></View>)}</View>{smallestVolume ? <Text style={[styles.subtitle, { fontSize: 12, marginTop: 9, color: palette.espresso }]}>برای آشنایی اولیه با رایحه، اول حجم کم‌تر را بررسی کن: {smallestVolume}.</Text> : null}<Text style={[styles.subtitle, { fontSize: 11, marginTop: 6 }]}>برای انتخاب حجم، ظرف و قیمت نهایی به صفحهٔ رسمی کالا برو.</Text></View>}
           {details.length > 0 && <View style={{ marginTop: 24, backgroundColor: palette.paper, borderRadius: 16, borderWidth: 1, borderColor: palette.line, overflow: "hidden" }}>{details.map(([label, value], index) => <View key={label} style={{ paddingHorizontal: 13, paddingVertical: 12, borderBottomColor: palette.line, borderBottomWidth: index === details.length - 1 ? 0 : 1, flexDirection: "row", justifyContent: "space-between", gap: 12 }}><Text style={{ color: palette.ink, flex: 1, textAlign: "left", writingDirection: "rtl", fontSize: 13 }}>{value}</Text><Text style={{ color: palette.muted, fontSize: 12, fontWeight: "700" }}>{label}</Text></View>)}</View>}
           {!!description && <View style={{ marginTop: 22 }}><Text style={styles.sectionTitle}>دربارهٔ رایحه</Text><Text style={{ color: palette.espresso, fontSize: 13, lineHeight: 25, textAlign: "right", writingDirection: "rtl", marginTop: 8 }}>{description}</Text></View>}
-          <Pressable onPress={() => setReminderOpen(true)} style={[styles.ghostButton, { marginTop: 20, flexDirection: "row", gap: 8 }]}><Ionicons name={hasReminder ? "notifications" : "notifications-outline"} size={18} color={palette.gold} /><Text style={{ color: palette.ink, fontWeight: "800" }}>{hasReminder ? "تنظیم دوبارهٔ یادآوری" : "یادآوری تمدید عطر"}</Text></Pressable>
+          <Pressable onPress={() => { setReminderMessage(reminders.find((item) => item.productId === product.id)?.message ?? ""); setReminderOpen(true); }} style={[styles.ghostButton, { marginTop: 20, flexDirection: "row", gap: 8 }]}><Ionicons name={hasReminder ? "notifications" : "notifications-outline"} size={18} color={palette.gold} /><Text style={{ color: palette.ink, fontWeight: "800" }}>{hasReminder ? "تنظیم دوبارهٔ یادآوری" : "یادآوری تمدید عطر"}</Text></Pressable>
           {notice ? <Text style={{ color: palette.green, fontSize: 12, textAlign: "center", marginTop: 9 }}>{notice}</Text> : null}
           <Text style={{ color: palette.muted, fontSize: 11, lineHeight: 18, textAlign: "right", marginTop: 17, writingDirection: "rtl" }}>قیمت، موجودی و انتخاب‌های نهایی را پیش از پرداخت در خود وب‌سایت بررسی کن؛ فروشگاه رسمی مرجع ثبت سفارش است.</Text>
         </View>
@@ -121,6 +124,7 @@ export default function ProductScreen() {
           <View style={{ backgroundColor: palette.paper, borderRadius: 20, padding: 19, gap: 12 }}>
             <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}><Pressable onPress={() => setReminderOpen(false)}><Ionicons name="close" size={22} color={palette.muted} /></Pressable><Text style={styles.sectionTitle}>چه زمانی یادآوری کنم؟</Text></View>
             <Text style={styles.subtitle}>اعلان روی همین گوشی زمان‌بندی می‌شود و به حساب یا سفارش فروشگاه دسترسی ندارد.</Text>
+            <TextInput value={reminderMessage} onChangeText={setReminderMessage} maxLength={120} placeholder="متن دلخواه یادآوری؛ اختیاری" placeholderTextColor={palette.muted} multiline style={{ minHeight: 64, maxHeight: 96, padding: 11, borderRadius: 12, borderWidth: 1, borderColor: palette.line, backgroundColor: palette.cream, color: palette.ink, textAlign: "right", writingDirection: "rtl" }} />
             {REMINDER_DAYS.map((days) => <Pressable key={days} onPress={() => void scheduleReminder(days)} style={{ borderRadius: 12, backgroundColor: "#F3EADF", paddingVertical: 13, paddingHorizontal: 14, flexDirection: "row", alignItems: "center", justifyContent: "space-between" }}><Ionicons name="chevron-back" size={18} color={palette.gold} /><Text style={{ color: palette.ink, fontWeight: "800" }}>{days} روز دیگر</Text></Pressable>)}
           </View>
         </View>

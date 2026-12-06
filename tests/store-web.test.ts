@@ -3,6 +3,7 @@ import {
   isTrustedStoreUrl,
   parseCartBridgeMessage,
   resolveStorePage,
+  shouldOpenNativeMiniCart,
 } from "../lib/store-web";
 
 describe("store WebView destinations", () => {
@@ -48,10 +49,17 @@ describe("store WebView destinations", () => {
   it("accepts the canonical HTTPS host with the default port", () => {
     expect(isTrustedStoreUrl("https://mahdisperfume.com:443/search?q=عطر")).toBe(true);
   });
+
+  it("only bridges the initially loaded official store page and never a later checkout redirect", () => {
+    expect(shouldOpenNativeMiniCart(true, false, "https://mahdisperfume.com/")).toBe(true);
+    expect(shouldOpenNativeMiniCart(true, true, "https://mahdisperfume.com/checkout/")).toBe(false);
+    expect(shouldOpenNativeMiniCart(true, false, "https://gateway.example/pay")).toBe(false);
+    expect(shouldOpenNativeMiniCart(false, false, "https://mahdisperfume.com/")).toBe(false);
+  });
 });
 
 describe("mini-cart bridge messages", () => {
-  it.each(["attempted", "unavailable"] as const)("parses the %s result", (status) => {
+  it.each(["opened", "not-open", "unavailable"] as const)("parses the %s result", (status) => {
     expect(
       parseCartBridgeMessage(JSON.stringify({ type: "mahdisperfume.cart", status })),
     ).toBe(status);
@@ -60,7 +68,7 @@ describe("mini-cart bridge messages", () => {
   it.each([
     "not json",
     JSON.stringify({ type: "other.bridge", status: "opened" }),
-    JSON.stringify({ type: "mahdisperfume.cart", status: "opened" }),
+    JSON.stringify({ type: "mahdisperfume.cart", status: "attempted" }),
     "x".repeat(257),
   ])("ignores malformed or unrelated messages", (message) => {
     expect(parseCartBridgeMessage(message)).toBeNull();

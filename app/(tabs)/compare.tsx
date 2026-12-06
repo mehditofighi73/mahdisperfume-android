@@ -6,10 +6,11 @@ import { palette, styles } from "@/lib/brand";
 import { getAttribute, priceLabel } from "@/lib/store-api";
 import type { StoreProduct } from "@/lib/store-api";
 import { useAppState } from "@/lib/app-state";
+import { PersonalNoteInput } from "@/components/personal-note-input";
 
 export default function CompareScreen() {
   const router = useRouter();
-  const { compare, toggleCompare } = useAppState();
+  const { compare, notes, setPersonalNote, toggleCompare } = useAppState();
   const openProduct = (product: StoreProduct) => router.push({ pathname: "/product/[id]", params: { id: String(product.id) } });
   const rows: { label: string; value: (product: StoreProduct) => string }[] = [
     { label: "قیمت", value: priceLabel },
@@ -29,7 +30,7 @@ export default function CompareScreen() {
             {compare.map((product) => <View key={product.id} style={{ width: 215, backgroundColor: palette.paper, borderRadius: 18, overflow: "hidden", borderWidth: 1, borderColor: palette.line }}>
               <Pressable onPress={() => toggleCompare(product)} style={{ position: "absolute", zIndex: 2, top: 8, right: 8, width: 32, height: 32, borderRadius: 16, backgroundColor: palette.white, alignItems: "center", justifyContent: "center" }} accessibilityLabel="حذف از مقایسه"><Ionicons name="close" size={18} color={palette.ink} /></Pressable>
               <Pressable onPress={() => openProduct(product)}>{product.images?.[0]?.src ? <Image source={{ uri: product.images[0].src }} style={{ width: "100%", height: 190, backgroundColor: palette.sand }} resizeMode="cover" /> : <View style={{ height: 190, backgroundColor: palette.sand, alignItems: "center", justifyContent: "center" }}><Ionicons name="flask-outline" size={30} color={palette.gold} /></View>}</Pressable>
-              <View style={{ padding: 12, alignItems: "flex-end" }}><Text numberOfLines={2} style={{ color: palette.ink, fontWeight: "800", lineHeight: 20, textAlign: "right", minHeight: 40 }}>{product.name.split("|")[0].trim()}</Text></View>
+              <View style={{ padding: 12, alignItems: "flex-end", gap: 9 }}><Text numberOfLines={2} style={{ color: palette.ink, fontWeight: "800", lineHeight: 20, textAlign: "right", minHeight: 40 }}>{product.name.split("|")[0].trim()}</Text><PersonalNoteInput value={notes[String(product.id)] ?? ""} onSave={(note) => setPersonalNote(product.id, note)} placeholder="یادداشت کوتاه" /></View>
             </View>)}
           </ScrollView>
           <View style={{ backgroundColor: palette.paper, borderRadius: 17, borderWidth: 1, borderColor: palette.line, overflow: "hidden" }}>

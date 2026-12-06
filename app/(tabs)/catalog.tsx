@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ActivityIndicator, Alert, Modal, Pressable, RefreshControl, ScrollView, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Alert, Modal, Pressable, RefreshControl, ScrollView, Switch, Text, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
@@ -41,6 +41,7 @@ export default function CatalogScreen() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const [filterOpen, setFilterOpen] = useState(false);
   const [filterLoading, setFilterLoading] = useState(false);
   const [draftCategory, setDraftCategory] = useState<number | undefined>(active.category);
@@ -166,6 +167,7 @@ export default function CatalogScreen() {
   const submit = () => { void load(true, search, active); };
   const openProduct = (product: StoreProduct) => router.push({ pathname: "/product/[id]", params: { id: String(product.id) } });
   const activeCount = active.attributes.length + (active.category ? 1 : 0) + (active.minPrice !== undefined ? 1 : 0) + (active.maxPrice !== undefined ? 1 : 0);
+  const visibleProducts = onlyAvailable ? products.filter((product) => product.is_in_stock === true) : products;
 
   return (
     <ScreenContainer className="p-0">
@@ -184,10 +186,14 @@ export default function CatalogScreen() {
           <Pressable onPress={() => chooseCategory(undefined)} style={[styles.chip, !active.category && styles.chipSelected]}><Text style={[styles.chipText, !active.category && styles.chipTextSelected]}>همه</Text></Pressable>
           {categories.slice(0, 14).map((category) => <Pressable key={category.id} onPress={() => chooseCategory(category.id)} style={[styles.chip, active.category === category.id && styles.chipSelected]}><Text style={[styles.chipText, active.category === category.id && styles.chipTextSelected]}>{category.name}</Text></Pressable>)}
         </ScrollView>
+        <View style={{ backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 12 }}>
+          <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "700", textAlign: "right" }}>فقط کالاهای موجود</Text>
+          <Switch value={onlyAvailable} onValueChange={setOnlyAvailable} trackColor={{ false: palette.line, true: palette.goldLight }} thumbColor={onlyAvailable ? palette.gold : palette.paper} accessibilityLabel="فقط کالاهای موجود" />
+        </View>
         {!!error && <View style={{ padding: 11, borderRadius: 12, backgroundColor: "#F2E5D4", marginBottom: 12 }}><Text style={{ color: palette.espresso, textAlign: "right", writingDirection: "rtl", fontSize: 12 }}>{error}</Text></View>}
-        {loading && products.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center", gap: 10 }}><ActivityIndicator color={palette.gold} /><Text style={styles.subtitle}>در حال بارگذاری محصولات…</Text></View> : products.length === 0 ? <View style={{ paddingVertical: 48, alignItems: "center", gap: 9 }}><Ionicons name="search-outline" size={32} color={palette.muted} /><Text style={styles.sectionTitle}>محصولی پیدا نشد</Text><Text style={styles.subtitle}>نام عطر یا فیلتر دیگری را امتحان کن.</Text><Pressable onPress={clearFilters} style={{ padding: 10 }}><Text style={{ color: palette.gold, fontWeight: "800" }}>پاک‌کردن فیلترها</Text></Pressable></View> : <>
-          <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right", marginBottom: 10 }}>{products.length} محصول در این فهرست</Text>
-          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>{products.map((product) => <ProductCard key={product.id} product={product} onPress={() => openProduct(product)} favorite={favorites.some((item) => item.id === product.id)} compared={compare.some((item) => item.id === product.id)} onFavorite={() => toggleFavorite(product)} onCompare={() => toggleCompare(product)} />)}</View>
+        {loading && products.length === 0 ? <View style={{ paddingVertical: 40, alignItems: "center", gap: 10 }}><ActivityIndicator color={palette.gold} /><Text style={styles.subtitle}>در حال بارگذاری محصولات…</Text></View> : visibleProducts.length === 0 ? <View style={{ paddingVertical: 48, alignItems: "center", gap: 9 }}><Ionicons name="search-outline" size={32} color={palette.muted} /><Text style={styles.sectionTitle}>{onlyAvailable && products.length ? "در این صفحه کالای موجودی نیست" : "محصولی پیدا نشد"}</Text><Text style={styles.subtitle}>{onlyAvailable && products.length ? "صفحهٔ بعد را هم بررسی کن یا فیلتر موجودی را خاموش کن." : "نام عطر یا فیلتر دیگری را امتحان کن."}</Text><Pressable onPress={clearFilters} style={{ padding: 10 }}><Text style={{ color: palette.gold, fontWeight: "800" }}>پاک‌کردن فیلترها</Text></Pressable></View> : <>
+          <Text style={{ color: palette.muted, fontSize: 12, textAlign: "right", marginBottom: 10 }}>{visibleProducts.length} محصول در این فهرست</Text>
+          <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "space-between" }}>{visibleProducts.map((product) => <ProductCard key={product.id} product={product} onPress={() => openProduct(product)} favorite={favorites.some((item) => item.id === product.id)} compared={compare.some((item) => item.id === product.id)} onFavorite={() => toggleFavorite(product)} onCompare={() => toggleCompare(product)} />)}</View>
           {page < totalPages && <Pressable onPress={() => void load(false, search, active)} style={[styles.ghostButton, { marginTop: 4, marginBottom: 20 }]}>{loadingMore ? <ActivityIndicator color={palette.gold} /> : <Text style={{ color: palette.ink, fontWeight: "800" }}>نمایش محصولات بیشتر</Text>}</Pressable>}
         </>}
       </ScrollView>

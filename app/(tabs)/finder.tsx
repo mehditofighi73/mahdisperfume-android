@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ActivityIndicator, Pressable, ScrollView, Text, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
@@ -17,7 +17,7 @@ const PRODUCTS_PER_PAGE = 100;
 
 export default function FinderScreen() {
   const router = useRouter();
-  const { favorites, compare, toggleFavorite, toggleCompare } = useAppState();
+  const { favorites, compare, toggleFavorite, toggleCompare, recordFinderPreferences } = useAppState();
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -30,6 +30,7 @@ export default function FinderScreen() {
   const [mood, setMood] = useState("");
   const [season, setSeason] = useState("");
   const [budget, setBudget] = useState("");
+  const [onlyAvailable, setOnlyAvailable] = useState(false);
   const preferenceKeyRef = useRef("");
   const hasPreferences = Boolean(mood && season && budget);
 
@@ -65,8 +66,8 @@ export default function FinderScreen() {
   };
 
   const recommendations = useMemo(
-    () => hasPreferences ? recommendPerfumes(products, { mood, season, budget }) : [],
-    [products, hasPreferences, mood, season, budget],
+    () => hasPreferences ? recommendPerfumes(onlyAvailable ? products.filter((product) => product.is_in_stock === true) : products, { mood, season, budget }) : [],
+    [products, hasPreferences, mood, season, budget, onlyAvailable],
   );
 
   const loadMore = async () => {
@@ -124,6 +125,7 @@ export default function FinderScreen() {
       const requestKey = `${mood}|${season}|${value}`;
       preferenceKeyRef.current = requestKey;
       setBudget(value);
+      recordFinderPreferences({ mood, season, budget: value });
       void loadFirstPage(requestKey);
     }
   };
@@ -163,6 +165,11 @@ export default function FinderScreen() {
           <Text style={styles.subtitle}>
             چند انتخاب کوتاه؛ پیشنهادها با نشانه‌های واقعی هر کالا توضیح داده می‌شوند.
           </Text>
+        </View>
+
+        <View style={{ backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
+          <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "700", textAlign: "right" }}>فقط کالاهای موجود</Text>
+          <Switch value={onlyAvailable} onValueChange={setOnlyAvailable} trackColor={{ false: palette.line, true: palette.goldLight }} thumbColor={onlyAvailable ? palette.gold : palette.paper} accessibilityLabel="فقط کالاهای موجود" />
         </View>
 
         <View style={{ backgroundColor: palette.ink, borderRadius: 20, padding: 18, marginBottom: 18 }}>

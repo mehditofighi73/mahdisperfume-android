@@ -13,6 +13,7 @@ export function ProductCard({
   onFavorite,
   onCompare,
   recommendationReason,
+  fullWidth = false,
 }: {
   product: StoreProduct;
   onPress: () => void;
@@ -21,10 +22,11 @@ export function ProductCard({
   onFavorite?: () => void;
   onCompare?: () => void;
   recommendationReason?: string;
+  fullWidth?: boolean;
 }) {
   const image = product.images?.[0];
   return (
-    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`جزئیات ${product.name}`}>
+    <Pressable onPress={onPress} style={({ pressed }) => [styles.card, fullWidth && styles.fullWidth, pressed && styles.pressed]} accessibilityRole="button" accessibilityLabel={`جزئیات ${product.name}`}>
       <View style={styles.imageWrap}>
         {image?.src ? (
           <Image source={{ uri: image.src }} style={styles.image} contentFit="cover" transition={180} cachePolicy="memory-disk" accessibilityLabel={image.alt || product.name} />
@@ -49,6 +51,7 @@ export function ProductCard({
 
 const styles = StyleSheet.create({
   card: { width: "48.4%", backgroundColor: palette.paper, borderRadius: 18, borderWidth: 1, borderColor: palette.line, overflow: "hidden", marginBottom: 12 },
+  fullWidth: { width: "100%" },
   pressed: { opacity: 0.88, transform: [{ scale: 0.99 }] },
   imageWrap: { position: "relative", backgroundColor: "#F1ECE4" },
   image: { width: "100%", aspectRatio: 0.98, backgroundColor: "#F1ECE4" },

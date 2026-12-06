@@ -59,7 +59,7 @@ const publicRuntime = {
 const config: ExpoConfig & { logoUrl: string } = {
   name: env.appName,
   slug: env.appSlug,
-  version: "1.0.2",
+  version: "1.0.3",
   logoUrl: "https://files.manuscdn.com/user_upload_by_module/session_file/310519664083294350/jJSORHjrxrZSRvSD.png",
   extra: publicRuntime,
   orientation: "portrait",
@@ -82,7 +82,7 @@ const config: ExpoConfig & { logoUrl: string } = {
     },
     predictiveBackGestureEnabled: false,
     package: env.androidPackage,
-    versionCode: 10002,
+    versionCode: 10003,
     permissions: ["POST_NOTIFICATIONS"],
     intentFilters: [
       {

@@ -1,6 +1,7 @@
+import { forwardRef, useImperativeHandle } from "react";
 import { Linking, Platform, Pressable, Text, View } from "react-native";
 import { palette, styles } from "@/lib/brand";
-import type { CartBridgeStatus } from "@/lib/store-web";
+import type { CartBridgeStatus, StoreWebSurfaceHandle } from "@/lib/store-web";
 
 type Props = {
   uri: string;
@@ -11,7 +12,8 @@ type Props = {
   onCartOpenStatus?: (status: CartBridgeStatus) => void;
 };
 
-export function StoreWebSurface({ uri, openCartOnLoad, onLoadEnd }: Props) {
+export const StoreWebSurface = forwardRef<StoreWebSurfaceHandle, Props>(function StoreWebSurface({ uri, openCartOnLoad, onLoadEnd }, ref) {
+  useImperativeHandle(ref, () => ({ goBack: () => false }), []);
   const destination = openCartOnLoad ? `${uri}#elementor-menu-cart__toggle_button` : uri;
   const open = () => {
     if (Platform.OS === "web" && typeof window !== "undefined") {
@@ -31,4 +33,4 @@ export function StoreWebSurface({ uri, openCartOnLoad, onLoadEnd }: Props) {
       <Pressable onPress={open} style={styles.button}><Text style={styles.buttonText}>بازکردن فروشگاه</Text></Pressable>
     </View>
   );
-}
+});

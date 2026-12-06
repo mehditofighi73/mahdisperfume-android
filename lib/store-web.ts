@@ -1,7 +1,8 @@
 export const STORE_ORIGIN = "https://mahdisperfume.com";
 
 export type StoreMode = "account" | "cart" | "product" | "store";
-export type CartBridgeStatus = "attempted" | "unavailable";
+export type CartBridgeStatus = "opened" | "not-open" | "unavailable";
+export type StoreWebSurfaceHandle = { goBack: () => boolean };
 
 export type StorePage = {
   title: string;
@@ -22,6 +23,10 @@ export function isTrustedStoreUrl(candidate: string): boolean {
   } catch {
     return false;
   }
+}
+
+export function shouldOpenNativeMiniCart(openCartOnLoad: boolean, bridgeStarted: boolean, loadedUrl: string): boolean {
+  return openCartOnLoad && !bridgeStarted && isTrustedStoreUrl(loadedUrl);
 }
 
 export function resolveStorePage(mode: StoreMode, candidate?: string): StorePage {
@@ -47,7 +52,7 @@ export function parseCartBridgeMessage(data: string): CartBridgeStatus | null {
     if (!message || typeof message !== "object") return null;
     const candidate = message as { type?: unknown; status?: unknown };
     if (candidate.type !== "mahdisperfume.cart") return null;
-    return candidate.status === "attempted" || candidate.status === "unavailable"
+    return candidate.status === "opened" || candidate.status === "not-open" || candidate.status === "unavailable"
       ? candidate.status
       : null;
   } catch {
