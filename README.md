@@ -10,14 +10,15 @@
 
 ## نسخه‌ها و دریافت APK
 
-**سورس اپ:** 1.0.4 · **آخرین APK نصب‌شدنی:** 1.0.3 · **شناسهٔ Android:** `space.manus.mahdisperfume.t262419456200312` · **حداقل نسخهٔ Android:** 7.0 (API 24)
+**سورس اپ:** 1.0.4 · **آخرین APK نصب‌شدنی:** 1.0.5 · **شناسهٔ Android:** `space.manus.mahdisperfume.t262419456200312` · **حداقل نسخهٔ Android:** 7.0 (API 24)
 
-- [دانلود APK نسخهٔ 1.0.3 از GitHub Releases](https://github.com/mehditofighi73/mahdisperfume-android/releases/download/v1.0.3/mahdisperfume-1.0.3.apk)
-- [سورس و یادداشت‌های انتشار v1.0.4](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.4)
-- [یادداشت‌های انتشار APK v1.0.3](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.3)
-- [مشخصات فایل و SHA-256 APK 1.0.3](./assets/releases/README.md)
+- [دانلود مستقیم APK نسخهٔ 1.0.5](https://github.com/mehditofighi73/mahdisperfume-android/releases/download/v1.0.5/mahdisperfume-1.0.5.apk)
+- [Release فایل نصب‌شدنی v1.0.5](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.5)
+- [سورس و یادداشت‌های انتشار v1.0.4 — هدیه‌یاب عطر](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.4)
+- [نسخهٔ قبلی APK، 1.0.3](https://github.com/mehditofighi73/mahdisperfume-android/releases/download/v1.0.3/mahdisperfume-1.0.3.apk)
+- [مشخصات و SHA-256 فایل‌های APK](./assets/releases/README.md)
 
-نسخهٔ 1.0.4 شامل ارتقای سورس «هدیه‌یاب عطر» است؛ APK تازه در این انتشار پیوست نشده، چون هنوز Native build آن در Dashboard انجام نشده است. تا آن زمان، فقط APK نسخهٔ 1.0.3 فایل نصب‌شدنی این مخزن است. مخزن GitHub خصوصی است و برای دریافت فایل باید با حسابی وارد شوید که به مخزن دسترسی دارد. SHA-256 APK موجود: `e23263f914da1e9697c18309a1ff0eadaf091b9046ee8e997743b2aca35edc07`.
+کد سورس فعلی 1.0.4 است و Release v1.0.5 برای فایل APK ارائه‌شده از Dashboard ساخته شده است. Manifest این APK تأیید می‌کند که versionName برابر 1.0.5، versionCode برابر 10005 و شناسهٔ برنامه همان شناسهٔ Android این پروژه است. مخزن GitHub خصوصی است؛ برای دانلود باید با حسابی وارد شوید که به مخزن دسترسی دارد. SHA-256 فایل: `f46dcb9ce1fb07a0380a7f437b6b90ca33bd5046388c3d08f2711a2c1dce6288`.
 
 ## قابلیت‌ها
 
@@ -95,4 +96,4 @@ pnpm start    # اجرای سرور ساخته‌شده
 
 ## وضعیت انتشار
 
-فایل `assets/releases/mahdisperfume-1.0.3.apk` و نسخهٔ دانلودی GitHub Release از build ارائه‌شده برای انتشار 1.0.3 هستند. Release v1.0.4 فعلاً سورس و یادداشت‌های انتشار را دارد و APK تازه ندارد؛ مشخصات فایل، منشأ آن و checksum در [`assets/releases/README.md`](./assets/releases/README.md) ثبت شده است.
+فایل‌های `assets/releases/mahdisperfume-1.0.3.apk` و `assets/releases/mahdisperfume-1.0.5.apk` در مخزن حفظ شده‌اند. Release v1.0.5 فایل نصب‌شدنی 1.0.5 و Release v1.0.4 سورس ارتقای هدیه‌یاب را ارائه می‌کنند؛ مشخصات، منشأ و checksum هر APK در [`assets/releases/README.md`](./assets/releases/README.md) ثبت شده است.

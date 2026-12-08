@@ -1,10 +1,23 @@
 # فایل‌های انتشار Android
 
+## APK نسخهٔ 1.0.5
+
+- فایل: `mahdisperfume-1.0.5.apk`
+- اندازه: 57,236,868 بایت
+- SHA-256: `f46dcb9ce1fb07a0380a7f437b6b90ca33bd5046388c3d08f2711a2c1dce6288`
+- شناسهٔ برنامه: `space.manus.mahdisperfume.t262419456200312`
+- versionName / versionCode: `1.0.5` / `10005`
+- حداقل Android: API 24
+- GitHub Release: [v1.0.5](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.5)
+- منبع: APK ساخته‌شده در Dashboard و ارائه‌شده توسط کاربر؛ مسیر شیء S3: `vida-prod-webdev-app.s3.us-east-1.amazonaws.com/android-builds/310519664083294350/f7e761a8-0c82-4cf2-8995-083e20e70787/--1.0.5.apk`. پارامترهای امضای موقت ذخیره نشده‌اند.
+- بررسی: ساختار ZIP سالم؛ `AndroidManifest.xml`، `classes.dex` و کتابخانه‌های `arm64-v8a` و `armeabi-v7a` موجودند؛ package، versionName، versionCode و minSdk از Manifest کامپایل‌شده خوانده شدند. نصب روی دستگاه در این نشست انجام نشده است.
+- یادداشت: کد سورس ثبت‌شده در Release v1.0.4 است؛ این Release برای فایل APK نسخهٔ 1.0.5 که از Dashboard دریافت شده ساخته شده است.
+
+## APK نسخهٔ 1.0.3
+
 - فایل: `mahdisperfume-1.0.3.apk`
 - اندازه: 57,229,712 بایت
 - SHA-256: `e23263f914da1e9697c18309a1ff0eadaf091b9046ee8e997743b2aca35edc07`
 - GitHub Release: [v1.0.3](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.3)
-- منبع: فایل build ارائه‌شده توسط کاربر از مسیر شیء S3 در `vida-prod-webdev-app.s3.us-east-1.amazonaws.com/android-builds/310519664083294350/5ae76fdd-870e-41d7-aab5-e61939800a52/--1.0.3.apk`؛ پارامترهای امضای موقت عمداً ذخیره نشده‌اند.
-- بررسی: فایل به‌عنوان Android APK تشخیص داده شد، آزمون ساختار ZIP موفق بود و وجود `classes.dex` و کتابخانه‌های native برای `arm64-v8a` و `armeabi-v7a` تأیید شد. نصب روی دستگاه در این نشست انجام نشده است.
-
-نسخهٔ 1.0.4 در GitHub به‌صورت انتشار سورس ارائه می‌شود؛ APK آن تا انجام Native build موفق در Dashboard موجود نیست. فایل 1.0.3 بالا همچنان تنها APK نصب‌شدنی این مخزن است و به‌عنوان نسخهٔ 1.0.4 معرفی نمی‌شود.
+- منبع: فایل build ارائه‌شده توسط کاربر از مسیر شیء S3 در `vida-prod-webdev-app.s3.us-east-1.amazonaws.com/android-builds/310519664083294350/5ae76fdd-870e-41d7-aab5-e61939800a52/--1.0.3.apk`؛ پارامترهای امضای موقت ذخیره نشده‌اند.
+- بررسی: فایل به‌عنوان Android APK تشخیص داده شد، آزمون ساختار ZIP موفق بود و وجود `classes.dex` و کتابخانه‌های native برای `arm64-v8a` و `armeabi-v7a` تأیید شد. نصب روی دستگاه انجام نشده است.
