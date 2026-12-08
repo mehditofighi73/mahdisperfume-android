@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { StoreProduct } from "../lib/store-api";
-import { recommendPerfumes } from "../lib/perfume-finder";
+import { GIFT_MOOD_UNKNOWN, NO_GENDER_PREFERENCE, recommendPerfumes } from "../lib/perfume-finder";
 
 function product(overrides: Partial<StoreProduct> = {}): StoreProduct {
   return {
@@ -58,5 +58,44 @@ describe("recommendPerfumes", () => {
       budget: "زیر ۱ میلیون",
     });
     expect(result[0].product.id).toBe(1);
+  });
+
+  it("matches gifts to real gender attributes and includes unisex products", () => {
+    const baseAttributes = product().attributes ?? [];
+    const female = product({ id: 11, attributes: [...baseAttributes, { id: 8, name: "جنسیت", taxonomy: "pa_gender", terms: [{ id: 8, name: "زنانه", slug: "female" }] }] });
+    const male = product({ id: 12, attributes: [...baseAttributes, { id: 8, name: "جنسیت", taxonomy: "pa_gender", terms: [{ id: 9, name: "مردانه", slug: "male" }] }] });
+    const unisex = product({ id: 13, attributes: [...baseAttributes, { id: 8, name: "جنسیت", taxonomy: "pa_gender", terms: [{ id: 10, name: "یونیسکس", slug: "unisex" }] }] });
+
+    const result = recommendPerfumes([male, unisex, female], {
+      mode: "gift",
+      recipientGender: "زنانه",
+      mood: "شیرین",
+      season: "همهٔ فصل‌ها",
+      budget: "زیر ۱ میلیون",
+    });
+
+    expect(result.map((item) => item.product.id)).toEqual([13, 11]);
+    expect(result[0].reasons.join(" ")).toContain("یونیسکس");
+    expect(result[1].reasons.join(" ")).toContain("جنسیت");
+  });
+
+  it("does not invent a gift match when all evidence is unknown", () => {
+    expect(recommendPerfumes([product()], {
+      mode: "gift",
+      recipientGender: NO_GENDER_PREFERENCE,
+      mood: GIFT_MOOD_UNKNOWN,
+      season: "همهٔ فصل‌ها",
+      budget: "محدودیت ندارم",
+    })).toEqual([]);
+  });
+
+  it("keeps gift recommendations within the selected starting-price budget", () => {
+    expect(recommendPerfumes([product({ prices: { price: "2500000", regular_price: "2500000", sale_price: "", price_range: { min_amount: "2500000", max_amount: "2500000" } } })], {
+      mode: "gift",
+      recipientGender: NO_GENDER_PREFERENCE,
+      mood: "شیرین",
+      season: "همهٔ فصل‌ها",
+      budget: "زیر ۱ میلیون",
+    })).toEqual([]);
   });
 });

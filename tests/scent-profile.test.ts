@@ -46,4 +46,16 @@ describe("local scent profile", () => {
   it("does not invent personal recommendations before any useful interaction", () => {
     expect(recommendFromScentProfile([product()], buildScentProfile([], [], []))).toEqual([]);
   });
+
+  it("does not mix gift-recipient answers into the phone owner's scent profile", () => {
+    const profile = buildScentProfile([], [], [{
+      mode: "gift",
+      recipientGender: "مردانه",
+      mood: "چوبی",
+      season: "پاییز و زمستان",
+      budget: "۱ تا ۳ میلیون",
+    }]);
+    expect(profile.hasSignals).toBe(false);
+    expect(profile.interactionCount).toBe(0);
+  });
 });

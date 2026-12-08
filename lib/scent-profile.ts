@@ -63,6 +63,7 @@ export function buildScentProfile(
   const budgets = new Map<string, number>();
 
   for (const choice of finderHistory) {
+    if (choice.mode === "gift") continue;
     add(moods, choice.mood, 2);
     if (choice.season && choice.season !== "همهٔ فصل‌ها") add(seasons, choice.season, 2);
     if (choice.budget && choice.budget !== "محدودیت ندارم") add(budgets, choice.budget, 1.5);
@@ -92,7 +93,7 @@ export function buildScentProfile(
     scentGroups: top(scentGroups),
     brands: top(brands),
     budgets: top(budgets, 1),
-    interactionCount: finderHistory.length + favorites.length + compare.length,
+    interactionCount: finderHistory.filter((choice) => choice.mode !== "gift").length + favorites.length + compare.length,
     hasSignals: false,
   };
   profile.hasSignals = Boolean(profile.moods.length || profile.seasons.length || profile.natures.length || profile.scentGroups.length || profile.brands.length);

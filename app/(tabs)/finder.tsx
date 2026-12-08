@@ -1,23 +1,42 @@
 import { useMemo, useRef, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, Switch, Text, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter } from "expo-router";
 import { ScreenContainer } from "@/components/screen-container";
 import { ProductCard } from "@/components/product-card";
 import { palette, styles } from "@/lib/brand";
-import { recommendPerfumes } from "@/lib/perfume-finder";
+import {
+  GIFT_MOOD_UNKNOWN,
+  NO_GENDER_PREFERENCE,
+  recommendPerfumes,
+  type FinderMode,
+} from "@/lib/perfume-finder";
 import { getCachedProducts, getProducts } from "@/lib/store-api";
 import type { StoreProduct } from "@/lib/store-api";
 import { useAppState } from "@/lib/app-state";
 
 const MOODS = ["شیرین", "خنک", "گلی", "چوبی", "مرکباتی"];
+const GIFT_GENDERS = [NO_GENDER_PREFERENCE, "زنانه", "مردانه"];
 const SEASONS = ["همهٔ فصل‌ها", "بهار و تابستان", "پاییز و زمستان"];
 const BUDGETS = ["محدودیت ندارم", "زیر ۱ میلیون", "۱ تا ۳ میلیون", "بیش از ۳ میلیون"];
 const PRODUCTS_PER_PAGE = 100;
 
+const finderRequestKey = (mode: FinderMode, gender: string, mood: string, season: string, budget: string) =>
+  [mode, gender, mood, season, budget].join("|");
+
+type FinderExperienceProps = { mode: FinderMode; onModeChange: (mode: FinderMode) => void };
+
 export default function FinderScreen() {
   const router = useRouter();
+  const routeParams = useLocalSearchParams<{ mode?: string }>();
+  const mode: FinderMode = routeParams.mode === "gift" ? "gift" : "self";
+  return <FinderExperience key={mode} mode={mode} onModeChange={(nextMode) => router.setParams({ mode: nextMode })} />;
+}
+
+function FinderExperience({ mode, onModeChange }: FinderExperienceProps) {
+  const router = useRouter();
   const { favorites, compare, toggleFavorite, toggleCompare, recordFinderPreferences } = useAppState();
+  const [recipientGender, setRecipientGender] = useState(NO_GENDER_PREFERENCE);
   const [products, setProducts] = useState<StoreProduct[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
@@ -65,10 +84,30 @@ export default function FinderScreen() {
     }
   };
 
+  const switchMode = (nextMode: FinderMode) => {
+    if (nextMode !== mode) onModeChange(nextMode);
+  };
+
   const recommendations = useMemo(
-    () => hasPreferences ? recommendPerfumes(onlyAvailable ? products.filter((product) => product.is_in_stock === true) : products, { mood, season, budget }) : [],
-    [products, hasPreferences, mood, season, budget, onlyAvailable],
+    () => hasPreferences
+      ? recommendPerfumes(
+          onlyAvailable ? products.filter((product) => product.is_in_stock === true) : products,
+          { mode, recipientGender, mood, season, budget },
+        )
+      : [],
+    [products, hasPreferences, mode, recipientGender, mood, season, budget, onlyAvailable],
   );
+
+  const changeRecipientGender = (value: string) => {
+    if (value === recipientGender) return;
+    setRecipientGender(value);
+    if (mode === "gift" && hasPreferences) {
+      const requestKey = finderRequestKey(mode, value, mood, season, budget);
+      preferenceKeyRef.current = requestKey;
+      recordFinderPreferences({ mode, recipientGender: value, mood, season, budget });
+      void loadFirstPage(requestKey);
+    }
+  };
 
   const loadMore = async () => {
     if (!hasPreferences || loadingMore || loading || offlineFallback || page >= totalPages) return;
@@ -100,8 +139,13 @@ export default function FinderScreen() {
   });
 
   const selected = [mood, season, budget][step];
-  const choices = [MOODS, SEASONS, BUDGETS][step];
-  const title = [
+  const moodChoices = mode === "gift" ? [...MOODS, GIFT_MOOD_UNKNOWN] : MOODS;
+  const choices = [moodChoices, SEASONS, BUDGETS][step];
+  const title = mode === "gift" ? [
+    "چه حال‌وهوایی احتمالاً می‌پسندد؟",
+    "بیشتر در چه فصلی استفاده می‌کند؟",
+    "بودجهٔ شروع قیمت چقدر است؟",
+  ][step] : [
     "چه حال‌وهوایی دوست داری؟",
     "بیشتر در چه فصلی استفاده می‌کنی؟",
     "حدود بودجه‌ات چقدر است؟",
@@ -109,34 +153,34 @@ export default function FinderScreen() {
 
   const choose = (value: string) => {
     if (step === 0) {
-      preferenceKeyRef.current = `${value}||`;
+      preferenceKeyRef.current = finderRequestKey(mode, recipientGender, value, "", "");
       resetResults();
       setMood(value);
       setSeason("");
       setBudget("");
       setStep(1);
     } else if (step === 1) {
-      preferenceKeyRef.current = `${mood}|${value}|`;
+      preferenceKeyRef.current = finderRequestKey(mode, recipientGender, mood, value, "");
       resetResults();
       setSeason(value);
       setBudget("");
       setStep(2);
     } else {
-      const requestKey = `${mood}|${season}|${value}`;
+      const requestKey = finderRequestKey(mode, recipientGender, mood, season, value);
       preferenceKeyRef.current = requestKey;
       setBudget(value);
-      recordFinderPreferences({ mood, season, budget: value });
+      recordFinderPreferences({ mode, ...(mode === "gift" ? { recipientGender } : {}), mood, season, budget: value });
       void loadFirstPage(requestKey);
     }
   };
 
   const goBack = () => {
     if (step === 2) {
-      preferenceKeyRef.current = `${mood}|${season}|`;
+      preferenceKeyRef.current = finderRequestKey(mode, recipientGender, mood, season, "");
       resetResults();
       setBudget("");
     } else if (step === 1) {
-      preferenceKeyRef.current = `${mood}||`;
+      preferenceKeyRef.current = finderRequestKey(mode, recipientGender, mood, "", "");
       resetResults();
       setSeason("");
       setBudget("");
@@ -150,6 +194,7 @@ export default function FinderScreen() {
     setMood("");
     setSeason("");
     setBudget("");
+    setRecipientGender(NO_GENDER_PREFERENCE);
     setStep(0);
   };
 
@@ -160,12 +205,58 @@ export default function FinderScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-        <View style={{ paddingTop: 12, paddingBottom: 18 }}>
+        <View style={{ paddingTop: 12, paddingBottom: 14 }}>
           <Text style={styles.title}>عطریاب مهدیس</Text>
           <Text style={styles.subtitle}>
-            چند انتخاب کوتاه؛ پیشنهادها با نشانه‌های واقعی هر کالا توضیح داده می‌شوند.
+            {mode === "gift"
+              ? "برای کسی که دوستش داری، با چند نشانهٔ واقعی فروشگاه هدیه‌ای خوش‌بو پیدا کن."
+              : "چند انتخاب کوتاه؛ پیشنهادها با نشانه‌های واقعی هر کالا توضیح داده می‌شوند."}
           </Text>
         </View>
+
+        <View style={{ flexDirection: "row", gap: 9, marginBottom: 14 }}>
+          <Pressable
+            onPress={() => switchMode("self")}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === "self" }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: mode === "self" ? palette.ink : palette.paper, borderWidth: 1, borderColor: mode === "self" ? palette.ink : palette.line, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7, paddingHorizontal: 8 }}
+          >
+            <Ionicons name="sparkles-outline" size={17} color={mode === "self" ? palette.goldLight : palette.gold} />
+            <Text style={{ color: mode === "self" ? palette.white : palette.ink, fontSize: 12, fontWeight: "800" }}>برای خودم</Text>
+          </Pressable>
+          <Pressable
+            onPress={() => switchMode("gift")}
+            accessibilityRole="button"
+            accessibilityState={{ selected: mode === "gift" }}
+            style={{ flex: 1, minHeight: 48, borderRadius: 14, backgroundColor: mode === "gift" ? palette.ink : palette.paper, borderWidth: 1, borderColor: mode === "gift" ? palette.ink : palette.line, alignItems: "center", justifyContent: "center", flexDirection: "row", gap: 7, paddingHorizontal: 8 }}
+          >
+            <Ionicons name="gift-outline" size={17} color={mode === "gift" ? palette.goldLight : palette.gold} />
+            <Text style={{ color: mode === "gift" ? palette.white : palette.ink, fontSize: 12, fontWeight: "800" }}>برای هدیه</Text>
+          </Pressable>
+        </View>
+
+        {mode === "gift" && (
+          <View style={{ backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 16, padding: 13, marginBottom: 14 }}>
+            <Text style={{ color: palette.ink, fontSize: 13, fontWeight: "800", textAlign: "right", writingDirection: "rtl" }}>گروه هدیه‌گیرنده (اختیاری)</Text>
+            <Text style={[styles.subtitle, { fontSize: 11, marginTop: 3, marginBottom: 10 }]}>«فرقی ندارد» پیش‌فرض است؛ محدودیت جنسیت فقط با انتخاب خودت و بر پایهٔ مشخصات ثبت‌شدهٔ عطر اعمال می‌شود.</Text>
+            <View style={{ flexDirection: "row", flexWrap: "wrap", justifyContent: "flex-end", gap: 7 }}>
+              {GIFT_GENDERS.map((gender) => {
+                const selectedGender = recipientGender === gender;
+                return (
+                  <Pressable
+                    key={gender}
+                    onPress={() => changeRecipientGender(gender)}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: selectedGender }}
+                    style={[styles.chip, selectedGender && styles.chipSelected]}
+                  >
+                    <Text style={[styles.chipText, selectedGender && styles.chipTextSelected]}>{gender}</Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         <View style={{ backgroundColor: palette.paper, borderWidth: 1, borderColor: palette.line, borderRadius: 13, paddingHorizontal: 12, paddingVertical: 6, flexDirection: "row", alignItems: "center", justifyContent: "space-between", marginBottom: 14 }}>
           <Text style={{ color: palette.ink, fontSize: 12, fontWeight: "700", textAlign: "right" }}>فقط کالاهای موجود</Text>
@@ -177,7 +268,7 @@ export default function FinderScreen() {
             <Text style={{ color: palette.goldLight, fontWeight: "800", fontSize: 12 }}>
               پرسش {Math.min(step + 1, 3)} از ۳
             </Text>
-            <Ionicons name="sparkles" color={palette.goldLight} size={20} />
+            <Ionicons name={mode === "gift" ? "gift-outline" : "sparkles"} color={palette.goldLight} size={20} />
           </View>
           <View style={{ height: 4, borderRadius: 4, backgroundColor: "#4C392C", marginTop: 11, marginBottom: 17 }}>
             <View style={{ width: `${((step + 1) / 3) * 100}%`, height: 4, borderRadius: 4, backgroundColor: palette.gold }} />
@@ -190,6 +281,8 @@ export default function FinderScreen() {
               <Pressable
                 key={choice}
                 onPress={() => choose(choice)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: selected === choice }}
                 style={{
                   backgroundColor: selected === choice ? palette.gold : "#34251C",
                   borderRadius: 12,
@@ -220,11 +313,13 @@ export default function FinderScreen() {
 
         {hasPreferences && (
           <View style={{ marginBottom: 13, alignItems: "flex-end" }}>
-            <Text style={styles.sectionTitle}>پیشنهادهای تو</Text>
-            <Text style={[styles.subtitle, { fontSize: 12 }]}>از اطلاعات رایحه، فصل و قیمت محصولات فروشگاه</Text>
-            <Text style={[styles.subtitle, { fontSize: 11, marginTop: 4 }]}>
-              برای صرفه‌جویی در اینترنت، هر بار یک صفحهٔ ۱۰۰‌تایی بررسی می‌شود.
+            <Text style={styles.sectionTitle}>{mode === "gift" ? "پیشنهادهای مناسب هدیه" : "پیشنهادهای تو"}</Text>
+            <Text style={[styles.subtitle, { fontSize: 12 }]}>
+              {mode === "gift"
+                ? "از نشانه‌های رایحه، فصل، جنسیت ثبت‌شده و قیمت شروع محصولات فروشگاه"
+                : "از اطلاعات رایحه، فصل و قیمت محصولات فروشگاه"}
             </Text>
+            <Text style={[styles.subtitle, { fontSize: 11, marginTop: 4 }]}>برای صرفه‌جویی در اینترنت، هر بار یک صفحهٔ ۱۰۰‌تایی بررسی می‌شود.</Text>
           </View>
         )}
 
@@ -269,11 +364,15 @@ export default function FinderScreen() {
 
         {hasPreferences && !loading && !catalogUnavailable && recommendations.length === 0 && (
           <Text style={[styles.subtitle, { marginBottom: 12 }]}>
-            {offlineFallback
-              ? "در فهرست ذخیره‌شدهٔ قبلی تطبیق روشنی پیدا نشد."
-              : page < totalPages
-                ? "در این صفحه تطبیق روشنی پیدا نشد؛ صفحه‌های بعدی را هم می‌توانی بررسی کنی."
-                : "تطبیق روشنی پیدا نشد. حال‌وهوا یا فصل دیگری را انتخاب کن."}
+            {mode === "gift" && mood === GIFT_MOOD_UNKNOWN && season === "همهٔ فصل‌ها" && recipientGender === NO_GENDER_PREFERENCE
+              ? "برای اینکه پیشنهاد حدسی نسازیم، یک نشانه مثل سبک رایحه، فصل یا گروه هدیه‌گیرنده را انتخاب کن."
+              : offlineFallback
+                ? "در فهرست ذخیره‌شدهٔ قبلی تطبیق روشنی پیدا نشد."
+                : page < totalPages
+                  ? "در این صفحه تطبیق روشنی پیدا نشد؛ صفحه‌های بعدی را هم می‌توانی بررسی کنی."
+                  : mode === "gift"
+                    ? "تطبیق معتبری با این ترجیح‌ها پیدا نشد؛ فصل، سبک رایحه، گروه هدیه‌گیرنده یا بودجه را تغییر بده."
+                    : "تطبیق روشنی پیدا نشد. حال‌وهوا یا فصل دیگری را انتخاب کن."}
           </Text>
         )}
 
@@ -306,7 +405,9 @@ export default function FinderScreen() {
 
         <View style={{ marginTop: 22, padding: 13, backgroundColor: "#F0E7DA", borderRadius: 14 }}>
           <Text style={{ color: palette.espresso, fontSize: 11, lineHeight: 18, textAlign: "right", writingDirection: "rtl" }}>
-            این پیشنهادگر محلی و توضیح‌پذیر است؛ هر عطر بر پایهٔ نشانه‌های متن، فصل‌های ثبت‌شده و بازهٔ قیمت رتبه‌بندی می‌شود. پیشنهادها تشخیص قطعی رایحه نیستند؛ مشخصات و قیمت نهایی را در صفحهٔ رسمی کالا بررسی کن.
+            {mode === "gift"
+              ? "هدیه‌یاب با داده‌های ثبت‌شدهٔ هر کالا کار می‌کند، نه با حدس دربارهٔ سلیقهٔ گیرنده. فیلتر جنسیت فقط با انتخاب تو اعمال می‌شود؛ بودجه بر پایهٔ قیمت شروع محصول است و قیمت نهایی را در صفحهٔ رسمی کالا ببین."
+              : "این پیشنهادگر محلی و توضیح‌پذیر است؛ هر عطر بر پایهٔ نشانه‌های متن، فصل‌های ثبت‌شده و بازهٔ قیمت رتبه‌بندی می‌شود. پیشنهادها تشخیص قطعی رایحه نیستند؛ مشخصات و قیمت نهایی را در صفحهٔ رسمی کالا بررسی کن."}
           </Text>
         </View>
         <View style={{ height: 22 }} />

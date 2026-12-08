@@ -56,7 +56,16 @@ export default function HomeScreen() {
           <Text style={{ color: palette.goldLight, fontSize: 12, fontWeight: "700", textAlign: "right", writingDirection: "rtl" }}>عطر تو، امضای توست</Text>
           <Text style={{ color: palette.white, fontSize: 24, lineHeight: 35, fontWeight: "900", textAlign: "right", writingDirection: "rtl", marginTop: 8 }}>رایحه‌ای پیدا کن{ "\n" }که با تو می‌ماند</Text>
           <Text style={{ color: "#DDD2C5", fontSize: 13, lineHeight: 22, textAlign: "right", writingDirection: "rtl", marginTop: 8, maxWidth: 275 }}>{displayName ? `${displayName}، انتخابت را با رایحه‌های هماهنگ با سلیقه‌ات شروع کن.` : "از میان عطرهای فروشگاه، انتخابت را با سلیقهٔ خودت شروع کن."}</Text>
-          <Pressable onPress={() => router.push("/(tabs)/finder")} style={{ alignSelf: "flex-start", marginTop: 16, backgroundColor: palette.gold, borderRadius: 12, paddingHorizontal: 15, paddingVertical: 11, flexDirection: "row", alignItems: "center", gap: 6 }}><Text style={{ color: palette.white, fontSize: 13, fontWeight: "800" }}>شروع عطریاب</Text><Ionicons name="arrow-back" size={16} color={palette.white} /></Pressable>
+          <View style={{ flexDirection: "row", gap: 8, marginTop: 16 }}>
+            <Pressable onPress={() => router.push({ pathname: "/(tabs)/finder", params: { mode: "self" } })} accessibilityRole="button" style={{ flex: 1, minHeight: 44, backgroundColor: palette.gold, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <Ionicons name="sparkles-outline" size={16} color={palette.white} />
+              <Text style={{ color: palette.white, fontSize: 12, fontWeight: "800" }}>برای خودم</Text>
+            </Pressable>
+            <Pressable onPress={() => router.push({ pathname: "/(tabs)/finder", params: { mode: "gift" } })} accessibilityRole="button" style={{ flex: 1, minHeight: 44, backgroundColor: "#34251C", borderWidth: 1, borderColor: palette.goldLight, borderRadius: 12, paddingHorizontal: 8, paddingVertical: 10, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6 }}>
+              <Ionicons name="gift-outline" size={16} color={palette.goldLight} />
+              <Text style={{ color: palette.goldLight, fontSize: 12, fontWeight: "800" }}>برای هدیه</Text>
+            </Pressable>
+          </View>
         </View>
         <View style={{ flexDirection: "row", alignItems: "center", gap: 9, backgroundColor: palette.paper, borderRadius: 15, borderWidth: 1, borderColor: palette.line, paddingHorizontal: 13, marginBottom: 17 }}>
           <Pressable onPress={submitSearch} style={{ paddingVertical: 13 }} accessibilityLabel="جست‌وجو"><Ionicons name="search" size={20} color={palette.gold} /></Pressable>

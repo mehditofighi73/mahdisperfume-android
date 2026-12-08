@@ -118,7 +118,7 @@ export function AppStateProvider({ children }: { children: React.ReactNode }) {
 
   const recordFinderPreferences = useCallback((preferences: FinderPreferences) => {
     const last = data.finderHistory[data.finderHistory.length - 1];
-    if (last?.mood === preferences.mood && last.season === preferences.season && last.budget === preferences.budget) return;
+    if (last?.mode === preferences.mode && last?.recipientGender === preferences.recipientGender && last.mood === preferences.mood && last.season === preferences.season && last.budget === preferences.budget) return;
     persist({ ...data, finderHistory: [...data.finderHistory, preferences].slice(-10) });
   }, [data, persist]);
 
