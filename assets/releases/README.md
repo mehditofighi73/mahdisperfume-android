@@ -10,7 +10,7 @@
 - حداقل Android: API 24
 - GitHub Release: [v1.0.5](https://github.com/mehditofighi73/mahdisperfume-android/releases/tag/v1.0.5)
 - منبع: APK ساخته‌شده در Dashboard و ارائه‌شده توسط کاربر؛ مسیر شیء S3: `vida-prod-webdev-app.s3.us-east-1.amazonaws.com/android-builds/310519664083294350/f7e761a8-0c82-4cf2-8995-083e20e70787/--1.0.5.apk`. پارامترهای امضای موقت ذخیره نشده‌اند.
-- بررسی: ساختار ZIP سالم؛ `AndroidManifest.xml`، `classes.dex` و کتابخانه‌های `arm64-v8a` و `armeabi-v7a` موجودند؛ package، versionName، versionCode و minSdk از Manifest کامپایل‌شده خوانده شدند. نصب روی دستگاه در این نشست انجام نشده است.
+- بررسی: ساختار ZIP سالم؛ `AndroidManifest.xml`، `classes.dex` و کتابخانه‌های `arm64-v8a` و `armeabi-v7a` موجودند؛ package، versionName، versionCode و minSdk از Manifest کامپایل‌شده خوانده شدند. امضای Android v2 و SHA-1 گواهی `9D:B5:48:DB:81:44:B2:93:8F:C8:7B:29:6D:B1:A0:E5:07:DB:EE:6E` در APK ثبت شده‌اند و اثر انگشت با مقدار ارسالی کاربر مطابقت دارد. پذیرش در Play Console یا نصب روی دستگاه در این نشست انجام نشده است.
 - یادداشت: کد سورس ثبت‌شده در Release v1.0.4 است؛ این Release برای فایل APK نسخهٔ 1.0.5 که از Dashboard دریافت شده ساخته شده است.
 
 ## APK نسخهٔ 1.0.3

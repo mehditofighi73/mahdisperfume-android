@@ -18,7 +18,7 @@
 - [نسخهٔ قبلی APK، 1.0.3](https://github.com/mehditofighi73/mahdisperfume-android/releases/download/v1.0.3/mahdisperfume-1.0.3.apk)
 - [مشخصات و SHA-256 فایل‌های APK](./assets/releases/README.md)
 
-کد سورس فعلی 1.0.4 است و Release v1.0.5 برای فایل APK ارائه‌شده از Dashboard ساخته شده است. Manifest این APK تأیید می‌کند که versionName برابر 1.0.5، versionCode برابر 10005 و شناسهٔ برنامه همان شناسهٔ Android این پروژه است. مخزن GitHub خصوصی است؛ برای دانلود باید با حسابی وارد شوید که به مخزن دسترسی دارد. SHA-256 فایل: `f46dcb9ce1fb07a0380a7f437b6b90ca33bd5046388c3d08f2711a2c1dce6288`.
+کد سورس فعلی 1.0.4 است و Release v1.0.5 فایل APK ساخته‌شده در Dashboard را ارائه می‌کند. Manifest نسخهٔ 1.0.5، versionCode برابر 10005 و شناسهٔ برنامهٔ همین پروژه را نشان می‌دهد. SHA-1 گواهی داخل APK با اثر انگشت ارسالی برابر `9D:B5:48:DB:81:44:B2:93:8F:C8:7B:29:6D:B1:A0:E5:07:DB:EE:6E` است و امضای Android v2 در فایل وجود دارد. پذیرش آپلود در Google Play به تطبیق این گواهی با Upload key ثبت‌شده برای برنامه در Play Console بستگی دارد. مخزن خصوصی است؛ برای دانلود باید با حساب مجاز وارد شوید. SHA-256 فایل: `f46dcb9ce1fb07a0380a7f437b6b90ca33bd5046388c3d08f2711a2c1dce6288`.
 
 ## قابلیت‌ها
 
