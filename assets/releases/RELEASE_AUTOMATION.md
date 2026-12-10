@@ -1,33 +1,36 @@
 # خودکارسازی CI و انتشار Android
 
-این مخزن اکنون دو GitHub Actions workflow دارد:
+این مخزن دو GitHub Actions workflow دارد. `.github/workflows/ci.yml` روی push به `main`، Pull Request و اجرای دستی، TypeScript، ESLint، Vitest و Android JavaScript export را اجرا می‌کند. `.github/workflows/release.yml` با push یک tag از نوع `v*`، APK را اعتبارسنجی می‌کند، SHA-256 می‌سازد و فایل APK و checksum را به GitHub Release متصل می‌کند.
 
-- `.github/workflows/ci.yml`: روی push به `main`، Pull Request و اجرای دستی، نصب قفل‌شدهٔ وابستگی‌ها، TypeScript، ESLint، Vitest و Android JavaScript export را اجرا می‌کند.
-- `.github/workflows/release.yml`: با push یک tag از نوع `v*`، تست‌ها را دوباره اجرا می‌کند، پروژهٔ Native اندروید را با Expo Prebuild می‌سازد، APK Release را امضا و بررسی می‌کند، SHA-256 می‌سازد و هر دو فایل را به GitHub Release متصل می‌کند.
+## دو روش انتشار
 
-## نکتهٔ حیاتی امضا
+اگر APK هم‌نام با tag در `assets/releases/` موجود باشد، workflow همان فایل آماده‌شده در Dashboard را استفاده می‌کند و به keystore یا secrets امضا نیاز ندارد. workflow شناسهٔ بسته، versionName، versionCode و امضای APK را بررسی می‌کند و فقط در صورت تطبیق اثر انگشت امضای مورد انتظار، فایل را منتشر می‌کند.
 
-نسخهٔ نصب‌شدنی فعلی v1.0.5 با SHA-1 گواهی زیر امضا شده است:
+اگر APK آماده در مخزن موجود نباشد، workflow از سورس شاخهٔ `main` build می‌سازد. در این روش نسخهٔ tag باید با `version` در `app.config.ts` برابر باشد و چهار Repository Secret مربوط به keystore باید تعریف شده باشند.
+
+## امضای برنامه
+
+اثر انگشت SHA-1 گواهی APKهای منتشرشدهٔ عطریات مهدیس باید برابر مقدار زیر باشد:
 
 `9D:B5:48:DB:81:44:B2:93:8F:C8:7B:29:6D:B1:A0:E5:07:DB:EE:6E`
 
-Workflow همین fingerprint را به‌صورت ثابت کنترل می‌کند و اگر امضا متفاوت باشد، انتشار را متوقف می‌کند. بنابراین حتی اگر یک keystore اشتباه در Secrets قرار گیرد، APK با هویت امضای متفاوت منتشر نخواهد شد.
+Workflow این fingerprint را کنترل می‌کند و اگر گواهی متفاوت باشد انتشار را متوقف می‌کند. SHA-1 به‌تنهایی امکان بازسازی کلید خصوصی را نمی‌دهد و فایل APK نیز کلید خصوصی را در خود ندارد. فایل keystore یا رمزهای آن را در Git commit نکنید.
 
-برای فعال شدن Release باید چهار **Repository Secret مختص MahdisPerfume** در تنظیمات GitHub این مخزن تعریف شوند:
+## APK نسخهٔ 1.0.7
+
+فایل `mahdisperfume-1.0.7.apk` از Dashboard ساخته و توسط مالک پروژه ارائه شده است. Manifest آن package برابر `space.manus.mahdisperfume.t262419456200312`، versionName برابر `1.0.7`، versionCode برابر `10007` و حداقل API برابر `24` را نشان می‌دهد. ساختار ZIP معتبر است، امضای Android v2 شناسایی شده و SHA-1 گواهی با مقدار ثبت‌شده در بالا مطابقت دارد. SHA-256 فایل `94f0a1d91274a7d28cb39f13172ef463976c8c447fa2b0f65206293543dd3801` است.
+
+سورس ثبت‌شده در `main` همچنان نسخهٔ 1.0.4 است؛ Release v1.0.7 فایل نصب‌شدنی ساخته‌شده در Dashboard را جداگانه ارائه می‌کند. نصب روی دستگاه و پذیرش در Google Play Console به‌عنوان بخشی از این انتشار انجام نمی‌شوند.
+
+## Secrets لازم برای build از سورس
+
+برای مسیر build خودکار از سورس، چهار **Repository Secret مختص مخزن MahdisPerfume** لازم است:
 
 | Secret | مقدار موردنیاز |
 | --- | --- |
-| `ANDROID_KEYSTORE_BASE64` | محتوای Base64 فایل keystore اصلی که APK نسخهٔ 1.0.5 را امضا کرده است |
-| `ANDROID_KEYSTORE_PASSWORD` | رمز keystore اصلی |
-| `ANDROID_KEY_ALIAS` | alias کلید داخل همان keystore |
+| `ANDROID_KEYSTORE_BASE64` | محتوای Base64 فایل keystore اصلی امضای برنامه |
+| `ANDROID_KEYSTORE_PASSWORD` | رمز keystore |
+| `ANDROID_KEY_ALIAS` | alias کلید داخل keystore |
 | `ANDROID_KEY_PASSWORD` | رمز کلید |
 
-کلید Gereh متعلق به برنامهٔ دیگری است و نباید در این مخزن استفاده شود. نام Secretها ممکن است یکسان باشد، اما مقدارها باید از keystore مهدیس باشند. SHA-1 به‌تنهایی امکان بازسازی کلید خصوصی را نمی‌دهد و APK نیز کلید خصوصی را در خود ندارد. فایل keystore یا رمزها را در Git commit نکنید.
-
-## نسخه و tag
-
-Workflow نسخهٔ tag را با `version` در `app.config.ts` تطبیق می‌دهد و package ID را نیز کنترل می‌کند. در وضعیت فعلی، سورس شاخهٔ main نسخهٔ 1.0.4 است، در حالی که آخرین APK نصب‌شدنی 1.0.5 است. پس برای Release بعدی ابتدا باید سورس به نسخهٔ بعدی و versionCode یکتا ارتقا یابد؛ tag موجود یا نسخهٔ قبلی را دوباره منتشر نکنید.
-
-## وضعیت فعلی
-
-اضافه شدن workflowها و اسکریپت پیکربندی امضای موقت در مخزن ثبت شده است. این تغییر به‌خودی‌خود به معنی موفق بودن اجرای CI، در دسترس بودن keystore یا ساخته شدن APK جدید نیست. تا زمان تأمین keystore اصلی مهدیس و اجرای موفق workflow، APK نسخهٔ 1.0.5 همان آخرین خروجی نصب‌شدنی تأییدشده باقی می‌ماند.
+مقادیر این Secrets باید متعلق به اپ عطریات مهدیس باشند. کلید پروژهٔ دیگری را در این مخزن استفاده نکنید. تا زمان فراهم‌بودن credentialهای امضای اصلی، برای انتشار نسخهٔ نصب‌شدنی از مسیر APK آمادهٔ Dashboard استفاده کنید.

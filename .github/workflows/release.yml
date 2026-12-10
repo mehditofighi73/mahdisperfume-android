@@ -15,7 +15,7 @@ concurrency:
 
 jobs:
   release:
-    name: Build, verify and publish signed APK
+    name: Verify and publish Android APK
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -44,7 +44,24 @@ jobs:
       - name: Install Android SDK packages
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
 
+      - name: Detect release input
+        id: input
+        shell: bash
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          PREBUILT_APK="assets/releases/mahdisperfume-${VERSION}.apk"
+          if [ -s "$PREBUILT_APK" ]; then
+            echo "mode=prebuilt" >> "$GITHUB_OUTPUT"
+            echo "apk_path=$PREBUILT_APK" >> "$GITHUB_OUTPUT"
+            echo "Using the prebuilt Dashboard APK at $PREBUILT_APK."
+          else
+            echo "mode=build" >> "$GITHUB_OUTPUT"
+            echo "apk_path=android/app/build/outputs/apk/release/app-release.apk" >> "$GITHUB_OUTPUT"
+            echo "No matching prebuilt APK; using the signed source-build path."
+          fi
+
       - name: Validate release signing secrets
+        if: steps.input.outputs.mode == 'build'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -68,7 +85,8 @@ jobs:
           pnpm test
           pnpm exec expo export --platform android --output-dir dist-android
 
-      - name: Verify tag matches app version
+      - name: Verify tag matches app version for source builds
+        if: steps.input.outputs.mode == 'build'
         env:
           RELEASE_TAG: ${{ github.ref_name }}
         run: |
@@ -87,9 +105,11 @@ jobs:
           NODE
 
       - name: Generate Android project
+        if: steps.input.outputs.mode == 'build'
         run: pnpm exec expo prebuild --platform android --no-install
 
       - name: Prepare release keystore
+        if: steps.input.outputs.mode == 'build'
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
@@ -105,39 +125,64 @@ jobs:
           echo "ANDROID_KEY_PASSWORD=$ANDROID_KEY_PASSWORD" >> "$GITHUB_ENV"
 
       - name: Configure generated Gradle project for signing
+        if: steps.input.outputs.mode == 'build'
         run: node scripts/configure-android-signing.mjs
 
       - name: Build release APK
+        if: steps.input.outputs.mode == 'build'
         working-directory: android
         run: ./gradlew --no-daemon assembleRelease
 
-      - name: Verify APK signature and preserve existing certificate
+      - name: Verify APK metadata and signature
         id: verify
+        env:
+          RELEASE_VERSION: ${{ github.ref_name }}
+          APK_PATH: ${{ steps.input.outputs.apk_path }}
+          RELEASE_MODE: ${{ steps.input.outputs.mode }}
         run: |
-          APK="android/app/build/outputs/apk/release/app-release.apk"
+          VERSION="${RELEASE_VERSION#v}"
+          APK="$APK_PATH"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
           APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           test -s "$APK"
+          BADGING="$("$AAPT" dump badging "$APK" | head -n 1)"
+          node - "$BADGING" "$VERSION" <<'NODE'
+          const badging = process.argv[2];
+          const version = process.argv[3];
+          const match = badging.match(/package: name='([^']+)' versionCode='([0-9]+)' versionName='([^']+)'/);
+          if (!match) throw new Error(`Could not read APK package/version metadata: ${badging}`);
+          const expectedPackage = "space.manus.mahdisperfume.t262419456200312";
+          const semver = version.match(/^(\d+)\.(\d+)\.(\d+)$/);
+          if (!semver) throw new Error(`Release version must be x.y.z, got ${version}`);
+          const expectedCode = Number(semver[1]) * 10000 + Number(semver[2]) * 100 + Number(semver[3]);
+          if (match[1] !== expectedPackage || match[3] !== version || Number(match[2]) !== expectedCode) {
+            throw new Error(`APK metadata mismatch. Got ${match[1]} ${match[3]} (${match[2]}); expected ${expectedPackage} ${version} (${expectedCode}).`);
+          }
+          console.log(`Verified APK metadata: ${match[1]} ${match[3]} (${match[2]})`);
+          NODE
           "$APKSIGNER" verify --verbose --print-certs "$APK"
           ACTUAL="$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-1 digest/ {print toupper($2); exit}' | tr -d ':')"
           EXPECTED="9DB548DB8144B2938FC87B296DB1A0E507DBEE6E"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
-            echo "::error::Signing certificate mismatch. Expected the existing v1.0.5 certificate; refusing to publish."
+            echo "::error::Signing certificate mismatch; refusing to publish."
             exit 1
           fi
           echo "APK signature matches the existing MahdisPerfume certificate."
-          VERSION="${GITHUB_REF_NAME#v}"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "apk_path=$APK" >> "$GITHUB_OUTPUT"
 
       - name: Prepare APK and SHA-256
+        env:
+          RELEASE_VERSION: ${{ steps.verify.outputs.version }}
+          RELEASE_APK: ${{ steps.verify.outputs.apk_path }}
         run: |
-          VERSION="${GITHUB_REF_NAME#v}"
-          cp android/app/build/outputs/apk/release/app-release.apk "mahdisperfume-${VERSION}.apk"
-          sha256sum "mahdisperfume-${VERSION}.apk" > "mahdisperfume-${VERSION}.apk.sha256"
+          cp "$RELEASE_APK" "mahdisperfume-${RELEASE_VERSION}.apk"
+          sha256sum "mahdisperfume-${RELEASE_VERSION}.apk" > "mahdisperfume-${RELEASE_VERSION}.apk.sha256"
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: MahdisPerfume Android ${{ steps.verify.outputs.version }}
+          name: Mahdis Perfume Android ${{ steps.verify.outputs.version }} — APK
           generate_release_notes: true
           files: |
             mahdisperfume-${{ steps.verify.outputs.version }}.apk
