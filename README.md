@@ -94,6 +94,14 @@ pnpm start    # اجرای سرور ساخته‌شده
 
 بسته به محیط اجرا، پیکربندی می‌تواند شامل شناسهٔ پروژه، نشانی‌های OAuth، نشانی API و تنظیمات اختیاری پایگاه داده باشد؛ برای نمونه `MANUS_PROJECT_ID`، `MANUS_OAUTH_PORTAL_URL`، `MANUS_OAUTH_API_URL`، `EXPO_PUBLIC_API_BASE_URL` و `DATABASE_URL`. متغیرهای لازم را در محیط توسعه یا میزبان امن تنظیم کنید. مقادیر محرمانه، کلید امضا و فایل‌های حاوی رمز را در Git قرار ندهید. مقادیر سمت‌سرور مانند `MANUS_JWT_SECRET` نباید وارد bundle عمومی کلاینت شوند.
 
+## خودکارسازی تست و انتشار Android
+
+- [راهنمای CI، امضای Release و Secrets](./assets/releases/RELEASE_AUTOMATION.md)
+- Workflow بررسی سورس: [MahdisPerfume CI](./.github/workflows/ci.yml)
+- Workflow ساخت APK امضاشده و انتشار GitHub: [Android Release](./.github/workflows/release.yml)
+
+این workflowها برای حفظ دقیق گواهی نسخهٔ 1.0.5، fingerprint آن را قبل از انتشار کنترل می‌کنند. برای جزئیات keystore و پیش‌نیازهای فعال‌سازی، راهنمای بالا را بخوانید.
+
 ## وضعیت انتشار
 
 فایل‌های `assets/releases/mahdisperfume-1.0.3.apk` و `assets/releases/mahdisperfume-1.0.5.apk` در مخزن حفظ شده‌اند. Release v1.0.5 فایل نصب‌شدنی 1.0.5 و Release v1.0.4 سورس ارتقای هدیه‌یاب را ارائه می‌کنند؛ مشخصات، منشأ و checksum هر APK در [`assets/releases/README.md`](./assets/releases/README.md) ثبت شده است.
