@@ -21,16 +21,16 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v4
+        with:
+          version: 9.12.0
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 22
           cache: pnpm
-
-      - name: Setup pnpm
-        uses: pnpm/action-setup@v4
-        with:
-          version: 9.12.0
 
       - name: Setup Java
         uses: actions/setup-java@v4
@@ -115,9 +115,10 @@ jobs:
         id: verify
         run: |
           APK="android/app/build/outputs/apk/release/app-release.apk"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
           test -s "$APK"
-          apksigner verify --verbose --print-certs "$APK"
-          ACTUAL="$(apksigner verify --print-certs "$APK" | awk -F': ' '/certificate SHA-1 digest/ {print toupper($2); exit}' | tr -d ':')"
+          "$APKSIGNER" verify --verbose --print-certs "$APK"
+          ACTUAL="$("$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-1 digest/ {print toupper($2); exit}' | tr -d ':')"
           EXPECTED="9DB548DB8144B2938FC87B296DB1A0E507DBEE6E"
           if [ "$ACTUAL" != "$EXPECTED" ]; then
             echo "::error::Signing certificate mismatch. Expected the existing v1.0.5 certificate; refusing to publish."
